@@ -1,6 +1,7 @@
 package com.example.contacts.ui.main
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,6 +31,9 @@ internal class MainViewModel @Inject constructor(
     private val contactsUiMapper: ContactsUiMapper,
     @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
+
+    private val sharedPreferences: SharedPreferences = 
+        appContext.getSharedPreferences("contacts_prefs", Context.MODE_PRIVATE)
 
     private val _state by lazy { mutableStateOf(UiState()) }
     val state: UiState
@@ -82,8 +86,17 @@ internal class MainViewModel @Inject constructor(
 
             is UiEvent.AddContact -> viewModelScope.launch {
                 with(event) {
+                    if (lastName.isBlank() || firstName.isBlank()) {
+                        sendEffect(UiEffect.ShowSnack("Поля фамилия и имя обязательны"))
+                        return@launch
+                    }
+                    
                     val isAdded = addContactUseCase(lastName, firstName, middleName)
                     if (isAdded) {
+                        sharedPreferences.edit()
+                            .putLong("last_contact_added_time", System.currentTimeMillis())
+                            .apply()
+                        
                         val message = appContext.getString(R.string.message_contact_added)
                         sendEffect(UiEffect.ShowSnack(message))
                     }
@@ -93,6 +106,9 @@ internal class MainViewModel @Inject constructor(
             is UiEvent.UpdateContacts -> viewModelScope.launch {
                 sendEffect(UiEffect.Refreshing(isRefreshing = true))
                 updateContactsUseCase()
+                sharedPreferences.edit()
+                    .putLong("last_update_time", System.currentTimeMillis())
+                    .apply()
                 sendEffect(UiEffect.Refreshing(isRefreshing = false))
             }
         }

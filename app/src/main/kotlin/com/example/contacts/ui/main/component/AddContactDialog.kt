@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.Button
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,7 +94,8 @@ internal fun AddContactDialog(
                         TextButton(onClick = dismissDialog) {
                             Text(text = stringResource(R.string.action_cancel))
                         }
-                        TextButton(
+
+                        Button(
                             onClick = {
                                 onAddContactClick(lastName, firstName, middleName)
                                 dismissDialog()
